@@ -1,0 +1,579 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pedidos Asa</title>
+    
+    <link rel="apple-touch-icon" href="icono.png">
+    
+    <style>
+        /* Variables de color y diseño divertido */
+        :root {
+            --bg-color: #f4f0ec; 
+            --border-dark: #1e1e1e;
+            --border-thick: 3px solid var(--border-dark);
+            --shadow-hard: 5px 6px 0px var(--border-dark);
+            
+            --color-penafiel: #45b7d1;
+            --color-huevos: #ffc300;
+            --color-nestle: #ff6b6b;
+            --color-patrona: #c77dff;
+            --color-whatsapp: #25D366;
+            --color-costena: #2ed573;
+        }
+
+        body { 
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0; 
+            padding: 20px; 
+            background-color: var(--bg-color); 
+            color: var(--border-dark);
+            padding-bottom: 60px;
+        }
+
+        /* Pantallas y animaciones */
+        .screen {
+            display: none;
+            animation: popIn 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+        .screen.active {
+            display: block;
+        }
+
+        @keyframes popIn {
+            0% { opacity: 0; transform: scale(0.95) translateY(20px); }
+            100% { opacity: 1; transform: scale(1) translateY(0); }
+        }
+
+        /* Encabezados centrados y con estilo fuerte */
+        .header-app {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        .header-app h1 { 
+            font-size: 38px; 
+            font-weight: 900; 
+            margin: 0;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            text-shadow: 3px 3px 0px #fff, 5px 5px 0px var(--color-huevos);
+        }
+        
+        .seccion-titulo {
+            text-align: center;
+            font-size: 22px;
+            font-weight: 800;
+            margin: 0 0 20px 0;
+            background-color: var(--border-dark);
+            color: white;
+            padding: 10px;
+            border-radius: 12px;
+            transform: rotate(-1deg); 
+            box-shadow: 3px 4px 0px rgba(0,0,0,0.2);
+        }
+
+        /* Tarjetas con formas y bordes marcados */
+        .card { 
+            background: #ffffff; 
+            border: var(--border-thick);
+            border-radius: 20px 20px 40px 20px; 
+            margin-bottom: 35px; 
+            box-shadow: var(--shadow-hard); 
+            padding: 20px;
+        }
+
+        /* Calendario de Entregas */
+        .horario-dia {
+            display: flex;
+            flex-direction: column;
+            padding: 15px 0;
+            border-bottom: 2px dashed #ccc;
+        }
+        .horario-dia:last-child { border-bottom: none; }
+        
+        .dia-nombre {
+            font-weight: 900;
+            font-size: 18px;
+            margin-bottom: 10px;
+            color: var(--border-dark);
+            text-transform: uppercase;
+        }
+        .dia-proveedores {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+        .badge {
+            border: 2px solid var(--border-dark);
+            padding: 8px 15px;
+            border-radius: 20px;
+            font-size: 14px;
+            font-weight: 700;
+            box-shadow: 2px 3px 0px var(--border-dark);
+        }
+        .badge.penafiel { background-color: var(--color-penafiel); color: #fff; }
+        .badge.huevos { background-color: var(--color-huevos); color: var(--border-dark); }
+        .badge.nestle { background-color: var(--color-nestle); color: #fff; }
+        .badge.patrona { background-color: var(--color-patrona); color: #fff; }
+        .badge.costena { background-color: var(--color-costena); color: var(--border-dark); }
+        
+        /* Botones del Menú */
+        .grid-menu {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+        .btn-menu {
+            border: var(--border-thick);
+            border-radius: 30px 10px 30px 10px; 
+            padding: 25px 10px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.1s ease-in-out;
+            box-shadow: var(--shadow-hard);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 15px;
+            position: relative;
+            top: 0;
+            left: 0;
+        }
+        .btn-menu:active {
+            top: 5px;
+            left: 5px;
+            box-shadow: 0px 1px 0px var(--border-dark);
+        }
+
+        .btn-penafiel { background-color: var(--color-penafiel); }
+        .btn-huevos { background-color: var(--color-huevos); }
+        .btn-nestle { background-color: var(--color-nestle); }
+        .btn-patrona { background-color: var(--color-patrona); }
+
+        .icon-box {
+            background-color: white;
+            width: 70px;
+            height: 70px;
+            border: 2px solid var(--border-dark);
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 35px;
+            box-shadow: 2px 3px 0px rgba(0,0,0,0.1);
+        }
+        
+        .btn-texto {
+            font-size: 18px;
+            font-weight: 800;
+            color: var(--border-dark);
+            background: white;
+            padding: 5px 12px;
+            border-radius: 10px;
+            border: 2px solid var(--border-dark);
+        }
+
+        /* Botón de Enlace al Index */
+        .btn-enlace {
+            display: block;
+            background-color: white;
+            color: var(--border-dark);
+            border: var(--border-thick);
+            padding: 18px;
+            border-radius: 15px 30px 15px 30px;
+            text-align: center;
+            text-decoration: none;
+            font-size: 22px;
+            font-weight: 900;
+            margin-top: 40px;
+            box-shadow: var(--shadow-hard);
+            text-transform: uppercase;
+            position: relative;
+            transition: all 0.1s;
+        }
+        .btn-enlace:active {
+            top: 5px;
+            left: 5px;
+            box-shadow: 0px 1px 0px var(--border-dark);
+        }
+
+        /* Vista de Pedidos */
+        .btn-volver {
+            background: white;
+            border: var(--border-thick);
+            color: var(--border-dark);
+            font-size: 16px;
+            font-weight: 800;
+            padding: 12px 20px;
+            border-radius: 25px;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            box-shadow: 3px 4px 0px var(--border-dark);
+            margin-bottom: 25px;
+            transition: all 0.1s;
+        }
+        .btn-volver:active {
+            transform: translate(2px, 2px);
+            box-shadow: 1px 2px 0px var(--border-dark);
+        }
+
+        .titulo-pantalla {
+            font-size: 28px;
+            font-weight: 900;
+            text-align: center;
+            margin-bottom: 25px;
+            text-transform: uppercase;
+            border-bottom: 4px solid var(--border-dark);
+            display: inline-block;
+            padding-bottom: 5px;
+        }
+        .contenedor-titulo { text-align: center; }
+
+        .product-item { 
+            display: flex; 
+            justify-content: space-between; 
+            align-items: center; 
+            padding: 20px 0; 
+            border-bottom: 3px solid #f0f0f0; 
+        }
+        .product-item:last-child { border-bottom: none; }
+        .product-info strong { font-size: 18px; color: var(--border-dark); display: block; font-weight: 800;}
+        .product-info small { 
+            background: #eee; 
+            color: #555; 
+            display: inline-block; 
+            margin-top: 8px; 
+            font-size: 12px; 
+            font-weight: 700;
+            padding: 4px 8px;
+            border-radius: 8px;
+            border: 1px solid #ccc;
+        }
+        
+        .counter-group {
+            display: flex;
+            align-items: center;
+            background-color: white;
+            border: 2px solid var(--border-dark);
+            border-radius: 30px;
+            padding: 5px;
+            box-shadow: 2px 3px 0px rgba(0,0,0,0.2);
+        }
+        .btn-counter {
+            background-color: var(--border-dark);
+            color: white;
+            border: none;
+            width: 35px; 
+            height: 35px;
+            border-radius: 50%;
+            font-size: 20px;
+            font-weight: bold;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+        }
+        .btn-counter:active { transform: scale(0.9); }
+        .counter-input {
+            width: 40px;
+            text-align: center;
+            font-size: 18px;
+            border: none;
+            background: transparent;
+            font-weight: 900;
+            color: var(--border-dark);
+            padding: 0;
+        }
+        input[type=number]::-webkit-inner-spin-button, 
+        input[type=number]::-webkit-outer-spin-button { 
+            -webkit-appearance: none; 
+            margin: 0; 
+        }
+        
+        .btn-accion { 
+            background-color: var(--color-whatsapp); 
+            color: white; 
+            border: var(--border-thick);
+            padding: 20px; 
+            border-radius: 15px 30px 15px 30px; 
+            cursor: pointer; 
+            width: 100%; 
+            font-size: 18px; 
+            font-weight: 900;
+            margin-top: 20px; 
+            box-shadow: var(--shadow-hard);
+            text-transform: uppercase;
+            position: relative;
+            transition: all 0.1s;
+        }
+        .btn-accion:active {
+            top: 5px;
+            left: 5px;
+            box-shadow: 0px 1px 0px var(--border-dark);
+        }
+        
+        #resultado { 
+            margin-top: 20px; 
+            background: #ff4757; 
+            color: white;
+            border: 2px solid var(--border-dark);
+            padding: 15px; 
+            border-radius: 10px; 
+            font-size: 16px;
+            display: none;
+            text-align: center;
+            font-weight: 800;
+            box-shadow: 3px 3px 0px var(--border-dark);
+        }
+    </style>
+</head>
+<body>
+
+    <div id="pantalla-menu" class="screen active">
+        <div class="header-app">
+            <h1>Abarrotes Asa</h1>
+        </div>
+
+        <h2 class="seccion-titulo">Calendario de Entregas</h2>
+        <div class="card">
+            <div class="horario-dia">
+                <div class="dia-nombre">Lunes</div>
+                <div class="dia-proveedores">
+                    <span class="badge penafiel">Peñafiel</span>
+                    <span class="badge huevos">Huevos</span>
+                    <span class="badge costena">La Costeña</span>
+                </div>
+            </div>
+            
+            <div class="horario-dia">
+                <div class="dia-nombre">Miércoles</div>
+                <div class="dia-proveedores">
+                    <span class="badge nestle">Nestlé</span>
+                    <span class="badge patrona">Patrona</span>
+                </div>
+            </div>
+
+            <div class="horario-dia">
+                <div class="dia-nombre">Jueves</div>
+                <div class="dia-proveedores">
+                    <span class="badge huevos">Huevos</span>
+                </div>
+            </div>
+        </div>
+
+        <h2 class="seccion-titulo">Generar Pedido</h2>
+        <div class="grid-menu">
+            <button class="btn-menu btn-penafiel" onclick="abrirPedido('Peñafiel')">
+                <div class="icon-box">🥤</div>
+                <span class="btn-texto">Peñafiel</span>
+            </button>
+            <button class="btn-menu btn-huevos" onclick="abrirPedido('Huevos')">
+                <div class="icon-box">🥚</div>
+                <span class="btn-texto">Huevos</span>
+            </button>
+            <button class="btn-menu btn-nestle" onclick="abrirPedido('Nestlé')">
+                <div class="icon-box">🍫</div>
+                <span class="btn-texto">Nestlé</span>
+            </button>
+            <button class="btn-menu btn-patrona" onclick="abrirPedido('Patrona')">
+                <div class="icon-box">🍳</div>
+                <span class="btn-texto">Aceite</span>
+            </button>
+        </div>
+
+        <a href="https://genaroreyes55.github.io/INDEX/" class="btn-enlace">INDEX</a>
+    </div>
+
+    <div id="pantalla-pedido" class="screen">
+        <button class="btn-volver" onclick="volverMenu()">
+            ◀ Volver
+        </button>
+
+        <div class="contenedor-titulo">
+            <h1 class="titulo-pantalla" id="titulo-proveedor">Pedido</h1>
+        </div>
+        
+        <div class="card">
+            <div id="lista-productos">
+                </div>
+        </div>
+
+        <button class="btn-accion" onclick="generarPedido()">
+            Enviar por WhatsApp
+        </button>
+        <div id="resultado"></div>
+    </div>
+
+    <script>
+        const inventarios = {
+            "Nestlé": [
+                { nombre: "Gerber durazno", meta: 2 },
+                { nombre: "Gerber mango", meta: 2 },
+                { nombre: "Gerber frutas mixtas", meta: 2 },
+                { nombre: "Gerber pera", meta: 2 },
+                { nombre: "Gerber carne", meta: 1 },
+                { nombre: "Gerber pollo", meta: 1 },
+                { nombre: "Gerber ciruela", meta: 1 },
+                { nombre: "Nesquik chocolate grande", meta: 2 },
+                { nombre: "Nesquik fresa grande", meta: 1 },
+                { nombre: "Coffee Mate", meta: 2 },
+                { nombre: "Exhibidor café decaf", meta: 2 },
+                { nombre: "Exhibidor café olla stick", meta: 2 },
+                { nombre: "Jugo Maggi pequeño", meta: 3 },
+                { nombre: "Jugo Maggi grande", meta: 3 },
+                { nombre: "Salsa inglesa pequeña", meta: 3 },
+                { nombre: "Salsa inglesa grande", meta: 2 },
+                { nombre: "Carlos V", meta: 0 }, 
+                { nombre: "Capuchinos", meta: 0 } 
+            ],
+            "Patrona": [
+                { nombre: "Patrona Chico" }, 
+                { nombre: "Patrona grande" } 
+            ],
+            "Peñafiel": [
+                { nombre: "Twist limon 600ml" },
+                { nombre: "Mineral 600ml" },
+                { nombre: "Mineral 2Lt" },
+                { nombre: "Adas 600ml" },
+                { nombre: "Adas 2Lt" },
+                { nombre: "Sabores 600ml" },
+                { nombre: "Sabores 2Lt" },
+                { nombre: "Squirt 2Lt" },
+                { nombre: "Clamato cubano" },
+                { nombre: "Clamato original" }
+            ],
+            "Huevos": [
+                { nombre: "Cajas" },
+                { nombre: "Conos" },
+                { nombre: "Medios conos" }
+            ]
+        };
+
+        let proveedorActual = "";
+        const cantidadesPedido = {}; 
+
+        // Navegación
+        function abrirPedido(nombreProveedor) {
+            proveedorActual = nombreProveedor;
+            
+            const titulo = document.getElementById('titulo-proveedor');
+            if (nombreProveedor === "Huevos") {
+                titulo.innerText = `Reporte: Huevos`;
+            } else if (nombreProveedor === "Patrona") {
+                titulo.innerText = `Pedido: Aceite`;
+            } else {
+                titulo.innerText = `Pedido: ${nombreProveedor}`;
+            }
+
+            document.getElementById('resultado').style.display = "none";
+            renderizarProductos();
+
+            document.getElementById('pantalla-menu').classList.remove('active');
+            document.getElementById('pantalla-pedido').classList.add('active');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function volverMenu() {
+            document.getElementById('pantalla-pedido').classList.remove('active');
+            document.getElementById('pantalla-menu').classList.add('active');
+        }
+
+        // Lógica de Contadores
+        function cambiarCantidad(productoNombre, cambio) {
+            const clave = `${proveedorActual}-${productoNombre}`;
+            let valorActual = parseInt(cantidadesPedido[clave]) || 0;
+            
+            valorActual += cambio;
+            if (valorActual < 0) valorActual = 0; 
+            
+            cantidadesPedido[clave] = valorActual;
+            
+            const inputId = `input-${productoNombre.replace(/\s+/g, '-')}`;
+            const inputElement = document.getElementById(inputId);
+            if (inputElement) {
+                inputElement.value = valorActual;
+            }
+        }
+
+        function actualizarInputManual(productoNombre, valor) {
+            const clave = `${proveedorActual}-${productoNombre}`;
+            let num = parseInt(valor) || 0;
+            if (num < 0) num = 0;
+            cantidadesPedido[clave] = num;
+        }
+
+        // Renderizar Lista
+        function renderizarProductos() {
+            const contenedorProductos = document.getElementById('lista-productos');
+            contenedorProductos.innerHTML = "";
+            const productos = inventarios[proveedorActual];
+
+            if(!productos) return;
+
+            productos.forEach((prod) => {
+                const clave = `${proveedorActual}-${prod.nombre}`;
+                const cantidadActual = cantidadesPedido[clave] || 0;
+                const inputId = `input-${prod.nombre.replace(/\s+/g, '-')}`;
+
+                let htmlDescripcion = "";
+                if (proveedorActual === "Nestlé") {
+                    htmlDescripcion = `<small>En tienda debe haber: ${prod.meta}</small>`;
+                }
+
+                const div = document.createElement('div');
+                div.className = 'product-item';
+                div.innerHTML = `
+                    <div class="product-info">
+                        <strong>${prod.nombre}</strong>
+                        ${htmlDescripcion}
+                    </div>
+                    <div class="counter-group">
+                        <button class="btn-counter" onclick="cambiarCantidad('${prod.nombre}', -1)">-</button>
+                        <input type="number" id="${inputId}" class="counter-input" value="${cantidadActual}" 
+                               onchange="actualizarInputManual('${prod.nombre}', this.value)">
+                        <button class="btn-counter" onclick="cambiarCantidad('${prod.nombre}', 1)">+</button>
+                    </div>
+                `;
+                contenedorProductos.appendChild(div);
+            });
+        }
+
+        // Enviar a WhatsApp
+        function generarPedido() {
+            let mensaje = "";
+            
+            if (proveedorActual === "Huevos") {
+                mensaje = `*Reporte Huevos:*\n`;
+            } else {
+                mensaje = `*Pedido ${proveedorActual}:*\n`;
+            }
+            
+            let hayPedidos = false;
+
+            const productos = inventarios[proveedorActual];
+            productos.forEach((prod) => {
+                const clave = `${proveedorActual}-${prod.nombre}`;
+                const pedir = parseInt(cantidadesPedido[clave]) || 0;
+
+                if (pedir > 0) {
+                    mensaje += `- ${pedir} ${prod.nombre}\n`;
+                    hayPedidos = true;
+                }
+            });
+
+            const resultadoDiv = document.getElementById('resultado');
+            if (hayPedidos) {
+                const urlWhatsApp = `https://wa.me/?text=${encodeURIComponent(mensaje)}`;
+                window.location.href = urlWhatsApp;
+                resultadoDiv.style.display = "none";
+            } else {
+                resultadoDiv.style.display = "block";
+                resultadoDiv.innerText = `Agrega al menos 1 producto para enviar.`;
+            }
+        }
+    </script>
+</body>
+</html>
